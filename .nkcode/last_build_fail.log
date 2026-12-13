@@ -1,0 +1,27 @@
+$ jenga build --config Debug --platform Windows-x86_64 --jenga-file "D:/ENSPY/AN-GAP_4/teguis/Projets/PROJET_AR_VR_XR/PROJET_AR_VR_XR.jenga"
+Error loading workspace: loadkit: kit 'R3D' introuvable. Endroits fouilles, dans l'ordre :
+    D:\ENSPY\AN-GAP_4\teguis\Projets\PROJET_AR_VR_XR\R3D\R3D.jenga
+    D:\ENSPY\AN-GAP_4\teguis\Projets\PROJET_AR_VR_XR\R3D.jenga
+    C:\Users\SMART\AppData\Local\Jenga\kits\R3D\R3D.jenga
+    C:\Users\SMART\AppData\Local\Jenga\kits\R3D.jenga
+    D:\ENSPY\AN-GAP_4\teguis\Projets\PROJET_AR_VR_XR\Kits\R3D\R3D.jenga
+    D:\ENSPY\AN-GAP_4\teguis\Projets\PROJET_AR_VR_XR\Kits\R3D.jenga
+  Donnez son chemin (loadkit("D:/Kits/R3D")), ajoutez son dossier par kitpaths(...) ou par la variable JENGA_KITS, ou copiez-le dans C:\Users\SMART\AppData\Local\Jenga\kits.
+  dans D:\ENSPY\AN-GAP_4\teguis\Projets\PROJET_AR_VR_XR\PROJET_AR_VR_XR.jenga, ligne 8
+        loadkit("R3D")
+Failed to load workspace.
+
+╔══════════════════════════════════════════════════════════════════╗
+║                                                                  ║
+║                ██╗███████╗███╗   ██╗ ██████╗  █████╗             ║
+║                ██║██╔════╝████╗  ██║██╔════╝ ██╔══██╗            ║
+║                ██║█████╗  ██╔██╗ ██║██║  ███╗███████║            ║
+║           ██   ██║██╔══╝  ██║╚██╗██║██║   ██║██╔══██║            ║
+║           ╚█████╔╝███████╗██║ ╚████║╚██████╔╝██║  ██║            ║
+║            ╚════╝ ╚══════╝╚═╝  ╚═══╝ ╚═════╝ ╚═╝  ╚═╝            ║
+║                                                                  ║
+║             Multi-platform C/C++ Build System v2.12.1             ║
+║                                                                  ║
+╚══════════════════════════════════════════════════════════════════╝
+
+Loading workspace...

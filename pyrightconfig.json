@@ -15,8 +15,8 @@
     "reportUndefinedVariable": "warning",
     "reportWildcardImportFromLibrary": "none",
     "extraPaths": [
-        "E:/AN-ING4/Coder pour la VR, l'XR, et l'AR I/NKCode/tools/jenga-src",
+        "C:/Users/SMART/AppData/Local/Programs/NKCode/tools/jenga-src",
         ".jenga/typings"
     ],
-    "_jengaIdeConfigVersion": "84e47d20c27b65a0"
+    "_jengaIdeConfigVersion": "b0a0fa00ea60d912"
 }
