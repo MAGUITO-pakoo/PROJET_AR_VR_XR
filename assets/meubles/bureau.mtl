@@ -1,0 +1,9 @@
+newmtl plateau
+Kd 0.780 0.620 0.420
+
+newmtl pied
+Kd 0.250 0.250 0.270
+
+newmtl tiroir
+Kd 0.550 0.360 0.200
+

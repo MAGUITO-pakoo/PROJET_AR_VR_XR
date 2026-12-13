@@ -1,0 +1,16 @@
+# VR-21 : la chambre a louer, visitee a distance (jalon S1).
+# Kit : R3D 1.1.0 (NKXR + NKRenderer + NKRHI + NKAudio), a poser dans Kits/R3D/R3D.jenga.
+# Le kit ne se recopie PAS dans le depot (voir .gitignore). NKCode 1.7.2 ou plus recent.
+from Jenga import *
+
+with workspace("PROJET_AR_VR_XR", location="."):
+    configurations(["Debug", "Release"])
+    loadkit("R3D")
+    with project("VR21"):
+        consoleapp()
+        language("C++")
+        cppdialect("C++17")
+        location(".")
+        files(["src/**.cpp"])
+        includedirs(["src"])
+        user3d()

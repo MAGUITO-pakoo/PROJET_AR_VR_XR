@@ -1,0 +1,9 @@
+/Kits/
+/Build/
+/build/
+/build-clang/
+/build-clang18/
+/.jenga/
+/logs/
+*.ppm
+r3d.zip

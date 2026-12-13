@@ -1,0 +1,8 @@
+# Disposition initiale de la chambre : fichier  X(m)  N(m)  quart-de-tour (0..3)
+# X = est, N = nord, origine = angle sud-ouest interieur (voir docs/PIECE.md). Le centre de l'emprise est donne.
+lit.obj      2.50  1.95  0
+armoire.obj  0.55  2.70  0
+bureau.obj   0.45  1.75  1
+chaise.obj   1.10  1.75  0
+valise.obj   1.50  0.95  0
+etagere.obj  1.60  2.82  0

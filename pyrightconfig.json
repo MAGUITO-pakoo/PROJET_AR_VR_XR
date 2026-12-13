@@ -1,0 +1,22 @@
+{
+    "include": [
+        "**/*.py",
+        "**/*.jenga"
+    ],
+    "exclude": [
+        "Build/**",
+        "Externals/**",
+        ".vscode/**",
+        "**/__pycache__",
+        "**/node_modules"
+    ],
+    "pythonVersion": "3.8",
+    "reportMissingImports": "warning",
+    "reportUndefinedVariable": "warning",
+    "reportWildcardImportFromLibrary": "none",
+    "extraPaths": [
+        "E:/AN-ING4/Coder pour la VR, l'XR, et l'AR I/NKCode/tools/jenga-src",
+        ".jenga/typings"
+    ],
+    "_jengaIdeConfigVersion": "84e47d20c27b65a0"
+}

@@ -1,0 +1,9 @@
+newmtl caisson
+Kd 0.550 0.360 0.200
+
+newmtl porte
+Kd 0.620 0.420 0.250
+
+newmtl poignee
+Kd 0.800 0.800 0.800
+
