@@ -5,5 +5,6 @@
 /build-clang18/
 /.jenga/
 /logs/
+/.nkcode/
 *.ppm
 r3d.zip
