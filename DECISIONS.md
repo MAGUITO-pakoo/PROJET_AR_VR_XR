@@ -89,3 +89,33 @@ place (teinte rouge pendant le deplacement).
 
 **Raison** : testable sans materiel (`tests/interaction_test.cpp`) ; le meme rayon pourra venir d'une
 manette plus tard sans changer `Mobilier`.
+
+
+## Decision S3-01 : panneau de texte en pixels dans la scene, pas en surimpression 2D
+
+**Probleme** : dire au visiteur quoi faire par un panneau lisible PLACE DANS L'ESPACE (pas colle a l'ecran).
+
+**Option 1** : texte 2D dessine par-dessus chaque image (simple, mais il n'a pas de profondeur, flotte
+entre les yeux et ne se range pas dans la piece). **Option 2** : texte compose de pixels (police 5x7 maison,
+accents francais) poses sur un mur : de la geometrie de la scene, vue en relief par chaque oeil.
+
+**Choix** : option 2 : un panneau d'accueil fixe sur le mur nord (au-dessus de l'armoire et de l'etagere)
+et un panneau "meuble" sur le mur est, dont le texte suit le meuble vise ou tenu (nom, dimensions, pose possible).
+
+**Raison** : la lisibilite se CALCULE : lettres vues sous 2,6 degres depuis le depart (seuil retenu : 2 degres),
+contraste texte/fond 15,4:1 (seuil WCAG AAA : 7:1), texte entierement dans le cadre
+(`tests/panneau_son_test.cpp`). Limite : la police n'a pas de cedille.
+
+## Decision S3-02 : son spatialise par une source sur le balcon
+
+**Probleme** : placer un son dans la piece, utile a la personne qui visite a distance.
+
+**Option 1** : musique ou bruit d'ambiance non positionne. **Option 2** : source 3D (modele de distance
+inverse, 1 m a 12 m) sur le balcon, devant la porte-fenetre, plus un "toc" place sur le meuble saisi ou pose.
+
+**Choix** : option 2, avec NKAudio (`AudioEngine`, voix positionnelles) ; les oreilles suivent la tete corrigee
+par les collisions.
+
+**Raison** : le son renseigne sur la piece (la rue est du cote du balcon ; on l'entend davantage pres de la porte
+que dans les toilettes) et n'est pas qu'un decor. Les sons sont synthetises par script (CREDITS.md) ;
+le vrai son de la chambre, enregistre par l'equipe, est l'extension prevue.

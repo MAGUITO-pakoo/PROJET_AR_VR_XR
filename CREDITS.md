@@ -7,3 +7,4 @@
   du rendu par oeil (`src/interface/Rendu.*`), des tests, du plan coté et de la documentation du
   12-13 decembre 2026. Les cotes marquees "estime" sont des deductions des photos, pas des mesures de l'equipe.
 - Jalon S2 (aide de Claude, 13 decembre 2026) : chargeur OBJ, mobilier, marche avec collisions, meubles OBJ generes par script (gabarits de dimensions courantes, pas les vrais meubles).
+- Jalon S3 (aide de Claude, 20 decembre 2026) : police de pixels et panneaux (`src/interface/Panneau*`), module de son (`src/interaction/Son.*`), tests ; sons `assets/sons/*.wav` SYNTHETISES par `tools/generer_sons.py` (aucun enregistrement externe).

@@ -3,6 +3,7 @@
 // Usage : rendre_vues <dossier_sortie>
 #include "interface/Rendu.h"
 #include "interaction/Mobilier.h"
+#include "interface/PanneauInfo.h"
 #include "piece/Geometrie.h"
 
 #include <cmath>
@@ -55,11 +56,13 @@ int main(int argc, char** argv) {
     const std::string dossier = argc > 1 ? argv[1] : ".";
     Scene* sc = Scene::Creer();
     ConstruireAppartement(sc);
+    AjouterPanneauAccueil(*sc);
     std::printf("faces : %d\n", sc->nombre);
     Mobilier mb;
     const int nm = mb.Charger(argc > 2 ? argv[2] : "assets/meubles");
     Scene* dyn = Scene::Creer();
     mb.ConstruireFaces(*dyn);
+    AjouterPanneauMeuble(*dyn, mb);
     std::printf("meubles : %d\n", nm);
     const Pt pts[] = {
         {"v18_chambre_vers_nord", 1.7f, 0.15f, 1.45f, 0.f, 0.f},
@@ -69,6 +72,8 @@ int main(int argc, char** argv) {
         {"v15_cuisine_vers_sud", 1.5f, -0.3f, 1.45f, 180.f, 0.f},
         {"v17_cuisine_vers_ouest", 1.8f, -1.0f, 1.45f, 90.f, -10.f},
         {"v13_toilettes_vers_ouest", 1.95f, -2.8f, 1.45f, 90.f, 0.f},
+        {"p1_depart_panneau_accueil", 1.7f, 0.6f, 1.6f, 0.f, 8.f},
+        {"p2_panneau_meuble_est", 1.0f, 2.0f, 1.6f, -80.f, 5.f},
         {"v12_cuisine_vers_chambre", 0.9f, -1.6f, 1.45f, 0.f, 0.f},
         {"m1_chambre_meublee_sud_ouest", 2.8f, 2.8f, 1.6f, 150.f, -15.f},
         {"m2_chambre_meublee_nord", 1.5f, 0.3f, 1.6f, 15.f, -12.f},

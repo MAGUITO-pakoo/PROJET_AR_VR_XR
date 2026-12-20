@@ -10,6 +10,8 @@
 // src/interaction/Marche) et on REAMENAGE la chambre : viser un meuble (le point au centre), E ou clic gauche
 // pour le saisir puis le poser, R pour le tourner d'un quart de tour. Les 6 meubles sont lus dans
 // assets/meubles/*.obj (src/piece/ChargeurObj). Pose refusee (mur/meuble) : le meuble revient en place.
+// Jalon S3 : un PANNEAU lisible dans l'espace (mur nord : les commandes ; mur est : le meuble vise, ses
+// dimensions) et un SON place (ambiance de rue sur le balcon, 'toc' a la pose d'un meuble ; NKAudio).
 // Arguments : --images N | --duree S (secondes, protocole de mesure) | --ipd M (metres, ex 0.065)
 //             --metre (affiche le metre virtuel de 1 m) | --assets DOSSIER (defaut : assets/meubles)
 // Variables : NK_XR_SIM_POSE="lacet,tangage,x,y,z" fige la tete ; NK_GFX_BACKEND, NK_GPU.
@@ -32,6 +34,8 @@
 #include "interface/Rendu.h"
 #include "interaction/Marche.h"
 #include "interaction/Mobilier.h"
+#include "interaction/Son.h"
+#include "interface/PanneauInfo.h"
 #include "piece/Cotes.h"
 #include "piece/Geometrie.h"
 
@@ -39,6 +43,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 using namespace nkentseu;
 using namespace nkentseu::renderer;
@@ -111,15 +116,20 @@ namespace {
 		r2d->DrawRect({ p.x, p.y, p.l, p.h }, { 0.1f, 0.1f, 0.12f, 1.f }, 2.f);
 	}
 
-	// Direction du regard (PLAN : X est, N nord, H haut) d'une orientation en quaternion (monde).
-	vr21::V3 RegardPlan(const nkxr::NkXrView &v) {
+	// Vecteur (vx,vy,vz) tourne par l'orientation de l'oeil (monde).
+	vr21::V3 Pivote(const nkxr::NkXrView &v, float vx, float vy, float vz) {
 		const float qx = v.orientation.x, qy = v.orientation.y, qz = v.orientation.z, qw = v.orientation.w;
-		const float vx = 0.f, vy = 0.f, vz = -1.f; // l'avant d'une tete sans rotation
 		const float tx = 2.f * (qy * vz - qz * vy), ty = 2.f * (qz * vx - qx * vz), tz = 2.f * (qx * vy - qy * vx);
 		const float fx = vx + qw * tx + (qy * tz - qz * ty);
 		const float fy = vy + qw * ty + (qz * tx - qx * tz);
 		const float fz = vz + qw * tz + (qx * ty - qy * tx);
-		return { fx, -fz, fy };
+		return { fx, fy, fz };
+	}
+
+	// Direction du regard en PLAN (X est, N nord, H haut) ; l'avant d'une tete sans rotation est -Z (nord).
+	vr21::V3 RegardPlan(const nkxr::NkXrView &v) {
+		const vr21::V3 m = Pivote(v, 0.f, 0.f, -1.f);
+		return { m.x, -m.z, m.y };
 	}
 
 } // namespace
@@ -178,6 +188,7 @@ int nkmain(const NkEntryState &state) {
 	// La piece, construite une seule fois.
 	vr21::Scene *scene = vr21::Scene::Creer();
 	vr21::ConstruireAppartement(scene, opt.metre);
+	vr21::AjouterPanneauAccueil(*scene);
 	vr21::Rendu rendu;
 	logger.Infof("[VR21] %d faces dans la scene\n", scene->nombre);
 
@@ -191,6 +202,19 @@ int nkmain(const NkEntryState &state) {
 	logger.Infof("[VR21] %d meubles charges depuis les fichiers OBJ\n", nbMeubles);
 	if (nbMeubles == 0) logger.Errorf("[VR21] aucun meuble : lancez depuis le dossier du projet ou donnez --assets\n");
 	vr21::Scene *dyn = vr21::Scene::Creer();
+
+	// Le son : assets/sons/ est a cote de assets/meubles/ (memes dossiers essayes).
+	vr21::Son son;
+	{
+		char dossierSons[300];
+		std::snprintf(dossierSons, sizeof dossierSons, "%s", opt.assets);
+		char *m = std::strstr(dossierSons, "meubles");
+		if (m != nullptr) std::snprintf(m, 8, "sons");
+		bool ok = son.Ouvrir(dossierSons);
+		const char *autres[] = { "assets/sons", "../assets/sons", "../../assets/sons", "../../../assets/sons" };
+		for (const char *d : autres) { if (ok) break; ok = son.Ouvrir(d); }
+		logger.Infof("[VR21] son : %s\n", ok ? "actif (ambiance de rue sur le balcon)" : "inactif");
+	}
 	bool initTete = false, eAvant = false, rAvant = false;
 	float simX = 0, simN = 0, userX = 0, userN = 0; // tete du simulateur / tete corrigee (PLAN)
 
@@ -241,6 +265,10 @@ int nkmain(const NkEntryState &state) {
 			decZ = -(userN - teteN);
 			// 2. interaction : regard, saisie, pose, rotation
 			const vr21::V3 origine{ userX, userN, teteH };
+			{	// les oreilles suivent la tete corrigee (monde : x = X - 1,5 ; y = H ; z = -N)
+				const vr21::V3 av = Pivote(vues[0], 0.f, 0.f, -1.f), ha = Pivote(vues[0], 0.f, 1.f, 0.f);
+				son.Oreilles(userX - 1.5f, teteH, -userN, av.x, av.y, av.z, ha.x, ha.y, ha.z);
+			}
 			const vr21::V3 dir = RegardPlan(vues[0]);
 			const NkEventState &entrees = NkEvents().GetInputState();
 			const bool eMaintenant = entrees.keyboard.IsKeyPressed(NkKey::NK_E) || entrees.mouse.IsLeftDown();
@@ -248,16 +276,20 @@ int nkmain(const NkEntryState &state) {
 			if (mobilier.Tenu() < 0) mobilier.Viser(origine, dir, 3.5f);
 			if (eMaintenant && !eAvant) {
 				if (mobilier.Tenu() >= 0) {
+					const int iT = mobilier.Tenu();
 					const bool ok = mobilier.Poser();
+					{ const vr21::Meuble &mt = mobilier.Obtenir(iT); const vr21::V3 w = vr21::VersMonde(mt.X, mt.N, mt.hauteur * 0.5f); son.Toc(w.x, w.y, w.z); }
 					logger.Infof("[VR21] meuble %s\n", ok ? "pose" : "pose refusee : retour a sa place");
 				} else if (mobilier.Saisir(origine, dir)) {
 					logger.Infof("[VR21] meuble saisi : %s\n", mobilier.Obtenir(mobilier.Tenu()).nom);
+					{ const vr21::Meuble &mt = mobilier.Obtenir(mobilier.Tenu()); const vr21::V3 w = vr21::VersMonde(mt.X, mt.N, mt.hauteur * 0.5f); son.Toc(w.x, w.y, w.z); }
 				}
 			}
 			if (rMaintenant && !rAvant) mobilier.Tourner();
 			eAvant = eMaintenant; rAvant = rMaintenant;
 			mobilier.Deplacer(origine, dir);
 			mobilier.ConstruireFaces(*dyn);
+			vr21::AjouterPanneauMeuble(*dyn, mobilier);
 		}
 
 		if (rEcran->BeginFrame()) {
@@ -300,6 +332,7 @@ int nkmain(const NkEntryState &state) {
 				 chronoTotal.SampleCount(), (double)chronoTotal.AverageMilliseconds(), (double)chronoTotal.Fps(),
 				 (double)chronoTotal.MinimumMilliseconds(), (double)chronoTotal.MaximumMilliseconds(),
 				 (double)opt.ipd * 1000.0);
+	son.Fermer();
 	vr21::Scene::Detruire(dyn);
 	vr21::Scene::Detruire(scene);
 	nkxr::NkXrSession::Destroy(session);

@@ -17,14 +17,23 @@ balcon sont accessibles) ; viser un meuble avec le point central ; **E ou clic g
 **R** = quart de tour ; une pose impossible ramene le meuble a sa place. Lancer depuis le dossier du projet
 (les meubles sont lus dans `assets/meubles/*.obj`, disposition dans `disposition.txt`).
 
+## Panneaux et son (jalon S3)
+Un panneau d'accueil sur le mur nord (les commandes) et un panneau sur le mur est (tournez-vous a droite :
+il affiche le meuble vise, ses dimensions et si la pose est possible). L'ambiance de rue vient du balcon (le son
+s'entend plus fort pres de la porte-fenetre) ; un "toc" retentit quand on saisit ou pose un meuble. Sans
+peripherique audio, le son se desactive et le reste fonctionne.
+
 ## Test du noyau (sans le kit)
 `g++ -std=c++17 -Isrc tests/piece_test.cpp src/piece/*.cpp src/interface/Rendu.cpp && ./a.out`
-`g++ -std=c++17 -Isrc tests/interaction_test.cpp src/piece/*.cpp src/interaction/*.cpp && ./a.out assets/meubles`
+`g++ -std=c++17 -Isrc tests/interaction_test.cpp src/piece/*.cpp src/interaction/Mobilier.cpp src/interaction/Marche.cpp && ./a.out assets/meubles`
+`g++ -std=c++17 -Isrc tests/panneau_son_test.cpp src/piece/*.cpp src/interaction/Mobilier.cpp src/interface/Panneau*.cpp && ./a.out assets/meubles`
 
 ## Contenu
 - `src/piece/` : cotes (`Cotes.h`) et modele de l'appartement ;
 - `src/interaction/` : mobilier (chargement, visee, saisie, pose) et marche avec collisions ;
 - `assets/meubles/` : lit, armoire, bureau, chaise, valise, etagere (OBJ/MTL, generes par `tools/generer_meubles.py`) ;
+- `assets/sons/` : ambiance de rue et "toc" (synthetises par `tools/generer_sons.py`) ;
+- `src/interface/Panneau*` : panneaux de texte dans la scene ; `src/interaction/Son.*` : son place ;
 - `src/interface/` : projection par oeil (`Rendu`) et temps d'image (`FrameTiming`) ;
 - `src/app/main.cpp` : session NKXR simulateur, deux yeux, mesure ;
 - `docs/PIECE.md` : plan coté, statut des cotes ; `docs/comparaison/` : photo | rendu.
