@@ -22,9 +22,10 @@ public:
     bool Actif() const { return actif_; }
     // Position monde de la source d'ambiance (balcon) : utile aux tests et au rapport.
     static void PositionRue(float& x, float& y, float& z) {
-        // sur le balcon, 0,80 m devant la porte-fenetre, a hauteur d'oreille (repere PLAN : X=-0,8, N=0,50, H=1,5)
-        const V3 m = VersMonde(-0.8f, 0.50f, 1.5f);
+        // dans la rue, a 3 m du balcon : on ne peut jamais marcher dessus
+        const V3 m = VersMonde(-4.0f, 0.50f, 1.5f);
         x = m.x; y = m.y; z = m.z;
+        
     }
 
 private:

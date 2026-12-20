@@ -40,27 +40,10 @@
     "C_Cpp_Runner.includePaths": [],
     "C_Cpp_Runner.includeSearch": [
         "*",
-        "**/*"
-    ],
-    "C_Cpp_Runner.excludeSearch": [
-        "**/build",
-        "**/build/**",
-        "**/.*",
-        "**/.*/**",
-        "**/.vscode",
-        "**/.vscode/**"
-    ],
-    "C_Cpp_Runner.useAddressSanitizer": false,
-    "C_Cpp_Runner.useUndefinedSanitizer": false,
-    "C_Cpp_Runner.useLeakSanitizer": false,
-    "C_Cpp_Runner.showCompilationTime": false,
-    "C_Cpp_Runner.useLinkTimeOptimization": false,
-    "C_Cpp_Runner.msvcSecureNoWarnings": false,
-    "files.associations": {
-        "*.jenga": "python"
-    },
-    "python.analysis.include": [
-        "**/*.jenga",
+        "**build",
+        "**/build.*",
+        "**/.*.vscode",
+        "**/.vscode*.jenga",
         "**/*.py"
     ],
     "python.analysis.diagnosticSeverityOverrides": {
@@ -71,7 +54,17 @@
     "C_Cpp.default.compileCommands": "${workspaceFolder}/Build/compile_commands.json",
     "python.analysis.extraPaths": [
         "E:/AN-ING4/Coder pour la VR, l'XR, et l'AR I/NKCode/tools/jenga-src",
-        ".jenga/typings"
+        ".jenga/typings",
+        "C:/Users/SMART/AppData/Local/Programs/NKCode/tools/jenga-src",
+        "D:/ENSPY/AN-GAP_4/teguis/Jenga",
+        ".jenga-typings"
     ],
-    "_jengaIdeConfigVersion": "b7f59f2db30f4551"
+    "_jengaIdeConfigVersion": "f598b5382e491e6d",
+    "files.associations": {
+        "*.jenga": "python"
+    },
+    "python.analysis.include": [
+        "**/*.jenga",
+        "**/*.py"
+    ]
 }

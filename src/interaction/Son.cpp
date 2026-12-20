@@ -41,8 +41,8 @@ bool Son::Ouvrir(const char* dossier) {
     v.looping = true;
     v.volume = 1.0f;
     v.source3d.positional = true;
-    v.source3d.minDistance = 1.0f;      // plein volume a moins de 1 m
-    v.source3d.maxDistance = 12.0f;     // silence au-dela
+    v.source3d.minDistance = 3.0f;   // plein volume dans le rayon du balcon
+    v.source3d.maxDistance = 15.0f;
     v.source3d.rolloffFactor = 1.0f;
     v.source3d.airAbsorption = true;
     PositionRue(v.source3d.position[0], v.source3d.position[1], v.source3d.position[2]);
