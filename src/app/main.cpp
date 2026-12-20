@@ -228,10 +228,16 @@ int nkmain(const NkEntryState &state) {
     vr21::FrameTiming chronoTotal;
     const auto debut = std::chrono::steady_clock::now();
     auto dernierRapport = debut;
-    float hRef = 0.f, decY = 0.f;
+    float hRef = 0.f;
+    float saut = 0.f, vSaut = 0.f, decY = 0.f;
+    bool espaceAvant = false;
+    auto tPrec = std::chrono::steady_clock::now();
     bool tourne = true;
     while (tourne && fenetre.IsOpen()) {
         const auto t0 = std::chrono::steady_clock::now();
+        float dt = std::chrono::duration<float>(t0 - tPrec).count();
+        tPrec = t0;
+        if (dt > 0.05f) dt = 0.05f;   // pas de saut enorme apres une image lente
         NkEvent *ev = nullptr;
         while (NkEvents().PollEvent(ev)) {
             if (ev->As<NkWindowCloseEvent>() != nullptr) tourne = false;
@@ -259,14 +265,17 @@ int nkmain(const NkEntryState &state) {
             // 1. deplacement : le simulateur bouge la tete librement ; on rejoue son DELTA a travers les collisions.
             const float teteX = (vues[0].position.x + vues[1].position.x) * 0.5f + 1.5f;
             const float teteN = -(vues[0].position.z + vues[1].position.z) * 0.5f;
+            const NkEventState &entres = NkEvents().GetInputState();   // deplace ici (retire la ligne plus bas)
+
             const float teteHBrut = (vues[0].position.y + vues[1].position.y) * 0.5f;
-            if (!initTete) { simX = userX = teteX; simN = userN = teteN; hRef = teteHBrut; initTete = true; }
-            // saut : 0 (sol) a 0,5 m au-dessus de la hauteur des yeux de depart
-            float dy = teteHBrut - hRef;
-            if (dy < 0.f) dy = 0.f;
-            if (dy > 0.5f) dy = 0.5f;
-            decY = dy - (teteHBrut - hRef);
-            const float teteH = hRef + dy;
+            const bool espace = entres.keyboard.IsKeyPressed(NkKey::NK_SPACE);
+            if (espace && !espaceAvant && saut <= 0.f) vSaut = 3.0f;   // ~46 cm de hauteur max
+            espaceAvant = espace;
+            vSaut -= 9.81f * dt;
+            saut += vSaut * dt;
+            if (saut <= 0.f) { saut = 0.f; vSaut = 0.f; }
+            const float teteH = vr21::cotes::kYeuxHauteur + saut;
+            decY = teteH - teteHBrut;
             vr21::Marche::Deplacer(userX, userN, teteX - simX, teteN - simN, &mobilier);
             simX = teteX; simN = teteN;
             decX = userX - teteX;
