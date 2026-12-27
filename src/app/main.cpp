@@ -295,8 +295,14 @@ int nkmain(const NkEntryState &state) {
             // 1. deplacement : le simulateur bouge la tete librement ; on rejoue son DELTA a travers les collisions.
             const float teteX = (vues[0].position.x + vues[1].position.x) * 0.5f + 1.5f;
             const float teteN = -(vues[0].position.z + vues[1].position.z) * 0.5f;
-            // premiere image : la tete corrigee part de la position reelle de depart, pas de (0,0)
-            if (!initTete) { simX = userX = teteX; simN = userN = teteN; initTete = true; }
+            // Premiere image : le simulateur ignore la position de depart demandee (il part de l'origine du
+            // monde). On place donc la tete corrigee nous-memes : le guide au nord, les autres au sud.
+            if (!initTete) {
+                simX = teteX; simN = teteN;
+                userX = estGuide ? 1.55f : 1.70f;
+                userN = estGuide ? 2.25f : 0.60f;
+                initTete = true;
+            }
             const NkEventState &entres = NkEvents().GetInputState();   // deplace ici (retire la ligne plus bas)
 
             const float teteHBrut = (vues[0].position.y + vues[1].position.y) * 0.5f;
@@ -348,7 +354,9 @@ int nkmain(const NkEntryState &state) {
             moi.qz = vues[0].orientation.z; moi.qw = vues[0].orientation.w;
             reseau.Envoyer(moi, tReseau);
             const bool autre = reseau.AutrePresent(tReseau);
-            if (autre) vr21::AjouterAvatar(*dyn, reseau.Autre(), reseau.RoleAutre());
+            // trop pres (moins de 35 cm), on verrait l'interieur de sa tete : on ne la dessine pas
+            const float ex = reseau.Autre().X - userX, en = reseau.Autre().N - userN;
+            if (autre && ex * ex + en * en > 0.35f * 0.35f) vr21::AjouterAvatar(*dyn, reseau.Autre(), reseau.RoleAutre());
             if (autre != autreAvant) {
                 logger.Infof("[VR21] reseau : l'autre tete %s\n", autre ? "est arrivee" : "ne repond plus");
                 autreAvant = autre;

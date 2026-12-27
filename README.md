@@ -29,8 +29,8 @@ https://github.com/Rihen-Universe/Nkentseu-Kits/releases/download/nkcanvasreseau
 
 Deux terminaux, depuis le dossier du projet, après `jenga build` :
 
-    jenga run -- --guide
-    jenga run -- --visiteur 127.0.0.1
+    .\Build\Bin\Debug-Windows\VR21\VR21.exe --guide
+    .\Build\Bin\Debug-Windows\VR21\VR21.exe --visiteur 127.0.0.1
 
 Le guide écoute en UDP sur le port 27021 (`--port` pour changer) ; sur deux machines, remplacer 127.0.0.1 par
 l'adresse IPv4 du guide (`ipconfig`) et autoriser l'application dans le pare-feu. Le visiteur voit le guide
