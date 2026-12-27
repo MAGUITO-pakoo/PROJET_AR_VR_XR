@@ -14,6 +14,8 @@
 // dimensions) et un SON place (ambiance de rue sur le balcon, 'toc' a la pose d'un meuble ; NKAudio).
 // Arguments : --images N | --duree S (secondes, protocole de mesure) | --ipd M (metres, ex 0.065)
 //             --metre (affiche le metre virtuel de 1 m) | --assets DOSSIER (defaut : assets/meubles)
+// Jalon S4 : DEUX TETES (src/reseau, NKNetwork). --guide ecoute ; --visiteur ADRESSE rejoint le guide ;
+//             --port P (defaut 27021). Sans ces options, l'application tourne seule comme avant.
 // Variables : NK_XR_SIM_POSE="lacet,tangage,x,y,z" fige la tete ; NK_GFX_BACKEND, NK_GPU.
 // Simulateur : souris/clavier dans la fenetre (voir LISEZMOI du kit) pour bouger la tete.
 // =============================================================================
@@ -38,6 +40,8 @@
 #include "interface/PanneauInfo.h"
 #include "piece/Cotes.h"
 #include "piece/Geometrie.h"
+#include "reseau/Avatar.h"
+#include "reseau/Reseau.h"
 
 #include <chrono>
 #include <cmath>
@@ -60,16 +64,26 @@ namespace {
         float32 ipd = 0.063f;
         char assets[260] = "assets/meubles";
         bool metre = false;   // --metre : affiche le metre virtuel de 1 m (preuve des cotes)
+        vr21::Role role = vr21::Role::Aucun;   // --guide ou --visiteur ADRESSE
+        char hote[64] = "127.0.0.1";
+        uint16 port = vr21::kPortDefaut;
     };
 
     Options LireOptions(const NkEntryState &state) {
         Options o;
         for (usize i = 0; i < state.args.Size(); ++i) {
-        if (i + 1 >= state.args.Size()) { if (state.args[i] == "--metre") o.metre = true; break; }
+            // options sans valeur
+            if (state.args[i] == "--metre") o.metre = true;
+            if (state.args[i] == "--guide") o.role = vr21::Role::Guide;
+            if (i + 1 >= state.args.Size()) break;
             uint64 n = 0;
+            if (state.args[i] == "--visiteur") {
+                o.role = vr21::Role::Visiteur;
+                std::snprintf(o.hote, sizeof o.hote, "%s", state.args[i + 1].CStr());
+            }
+            if (state.args[i] == "--port" && state.args[i + 1].ToUInt64(n) && n > 0 && n < 65536) o.port = (uint16)n;
             if (state.args[i] == "--images" && state.args[i + 1].ToUInt64(n)) o.images = n;
             if (state.args[i] == "--duree" && state.args[i + 1].ToUInt64(n)) o.duree = (float64)n;
-            if (state.args[i] == "--metre") o.metre = true;
             if (state.args[i] == "--assets") std::snprintf(o.assets, sizeof o.assets, "%s", state.args[i + 1].CStr());
             if (state.args[i] == "--ipd") {
                 const float64 v = std::atof(state.args[i + 1].CStr());
@@ -139,7 +153,9 @@ int nkmain(const NkEntryState &state) {
     const Options opt = LireOptions(state);
 
     NkWindowConfig cfg;
-    cfg.title = "VR-21 - La chambre a louer (NKXR + NKRenderer)";
+    cfg.title = opt.role == vr21::Role::Guide      ? "VR-21 - GUIDE"
+                : opt.role == vr21::Role::Visiteur ? "VR-21 - VISITEUR"
+                                                   : "VR-21 - La chambre a louer (NKXR + NKRenderer)";
     cfg.width = 1280;
     cfg.height = 640;
     cfg.centered = true;
@@ -155,7 +171,10 @@ int nkmain(const NkEntryState &state) {
     nkxr::NkXrSessionDesc xd;
     xd.window = &fenetre;
     xd.ipdMeters = opt.ipd;
-    const vr21::V3 depart = vr21::VersMonde(1.70f, 0.60f, vr21::cotes::kYeuxHauteur);
+    // Le guide demarre plus au nord : au lancement, le visiteur le voit devant lui.
+    const bool estGuide = opt.role == vr21::Role::Guide;
+    const vr21::V3 depart = vr21::VersMonde(estGuide ? 1.55f : 1.70f, estGuide ? 2.25f : 0.60f,
+                                            vr21::cotes::kYeuxHauteur);
     xd.simulator.position = { depart.x, depart.y, depart.z };
     xd.simulator.eyeHeightMeters = vr21::cotes::kYeuxHauteur;
     xd.simulator.moveSpeed = 1.5f;
@@ -216,6 +235,17 @@ int nkmain(const NkEntryState &state) {
         for (const char *d : autres) { if (ok) break; ok = son.Ouvrir(d); }
         logger.Infof("[VR21] son : %s\n", ok ? "actif (ambiance de rue sur le balcon)" : "inactif");
     }
+    // Le reseau (jalon S4).
+    vr21::Reseau reseau;
+    bool autreAvant = false;
+    if (opt.role != vr21::Role::Aucun) {
+        if (reseau.Ouvrir(opt.role, opt.hote, opt.port))
+            logger.Infof("[VR21] reseau : %s, port UDP %u\n", estGuide ? "guide (en attente)" : opt.hote,
+                         (unsigned)opt.port);
+        else
+            logger.Errorf("[VR21] reseau : ouverture impossible (port %u deja pris ? adresse fausse ?)\n",
+                          (unsigned)opt.port);
+    }
     bool initTete = false, eAvant = false, rAvant = false;
     float simX = 0, simN = 0, userX = 0, userN = 0; // tete du simulateur / tete corrigee (PLAN)
 
@@ -265,6 +295,8 @@ int nkmain(const NkEntryState &state) {
             // 1. deplacement : le simulateur bouge la tete librement ; on rejoue son DELTA a travers les collisions.
             const float teteX = (vues[0].position.x + vues[1].position.x) * 0.5f + 1.5f;
             const float teteN = -(vues[0].position.z + vues[1].position.z) * 0.5f;
+            // premiere image : la tete corrigee part de la position reelle de depart, pas de (0,0)
+            if (!initTete) { simX = userX = teteX; simN = userN = teteN; initTete = true; }
             const NkEventState &entres = NkEvents().GetInputState();   // deplace ici (retire la ligne plus bas)
 
             const float teteHBrut = (vues[0].position.y + vues[1].position.y) * 0.5f;
@@ -307,6 +339,20 @@ int nkmain(const NkEntryState &state) {
             mobilier.Deplacer(origine, dir);
             mobilier.ConstruireFaces(*dyn);
             vr21::AjouterPanneauMeuble(*dyn, mobilier);
+            // 3. reseau : on recoit la tete de l'autre, on envoie la notre, on la dessine.
+            const double tReseau = std::chrono::duration<double>(t0 - debut).count();
+            reseau.Recevoir(tReseau);
+            vr21::PoseTete moi;
+            moi.X = userX; moi.N = userN; moi.H = teteH;
+            moi.qx = vues[0].orientation.x; moi.qy = vues[0].orientation.y;
+            moi.qz = vues[0].orientation.z; moi.qw = vues[0].orientation.w;
+            reseau.Envoyer(moi, tReseau);
+            const bool autre = reseau.AutrePresent(tReseau);
+            if (autre) vr21::AjouterAvatar(*dyn, reseau.Autre(), reseau.RoleAutre());
+            if (autre != autreAvant) {
+                logger.Infof("[VR21] reseau : l'autre tete %s\n", autre ? "est arrivee" : "ne repond plus");
+                autreAvant = autre;
+            }
         }
 
         if (rEcran->BeginFrame()) {
@@ -337,6 +383,11 @@ int nkmain(const NkEntryState &state) {
                          (double)chrono.AverageMilliseconds(), (double)chrono.MinimumMilliseconds(),
                          (double)chrono.MaximumMilliseconds(), chrono.SampleCount());
             chrono.Reset();
+            if (opt.role != vr21::Role::Aucun) {
+                const vr21::PoseTete &a = reseau.Autre();
+                logger.Infof("[VR21] reseau : %u envoyes, %u recus | autre : X %.2f N %.2f H %.2f\n",
+                             reseau.Envoyes(), reseau.Recus(), (double)a.X, (double)a.N, (double)a.H);
+            }
             dernierRapport = t1;
         }
         ++image;
@@ -349,6 +400,7 @@ int nkmain(const NkEntryState &state) {
                  chronoTotal.SampleCount(), (double)chronoTotal.AverageMilliseconds(), (double)chronoTotal.Fps(),
                  (double)chronoTotal.MinimumMilliseconds(), (double)chronoTotal.MaximumMilliseconds(),
                  (double)opt.ipd * 1000.0);
+    reseau.Fermer();
     son.Fermer();
     vr21::Scene::Detruire(dyn);
     vr21::Scene::Detruire(scene);
