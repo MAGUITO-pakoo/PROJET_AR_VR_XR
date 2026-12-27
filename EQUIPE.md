@@ -14,6 +14,7 @@
 | Tete, yeux et IPD | KAMDEM MOUOFO KEVIN | Pose VR, vues, projections, verification |
 | Mesure des performances | Les deux membres | Une mesure reproductible sur chaque machine |
 | Integration Nkentseu | KAMDEM MOUOFO KEVIN | Verification des API et du lancement |
+| Reseau (`src/reseau/`) | MAGUITO PAKOO SUZI RICHTEL | Deux tetes, synchronisation guide / visiteur |
 | Rapport et journal | Les deux membres | Trace de travail confirme |
 
 Cette repartition est une proposition. Elle ne vaut pas confirmation de

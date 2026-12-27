@@ -119,3 +119,18 @@ par les collisions.
 **Raison** : le son renseigne sur la piece (la rue est du cote du balcon ; on l'entend davantage pres de la porte
 que dans les toilettes) et n'est pas qu'un decor. Les sons sont synthetises par script (CREDITS.md) ;
 le vrai son de la chambre, enregistre par l'equipe, est l'extension prevue.
+
+
+## Decision S4-01 : echanger les tetes par datagrammes UDP (NkSocket)
+
+**Probleme** : deux instances doivent voir la tete l'une de l'autre, avec peu de retard.
+
+**Option 1** : `NkConnectionManager` de NKNetwork (connexion, canaux fiables). **Option 2** : `NkSocket` UDP avec
+notre propre message de 44 octets, 30 fois par seconde.
+
+**Choix** : option 2. Le guide ecoute, le visiteur lui ecrit ; chaque message porte un numero, un message en
+retard est ignore ; l'autre est declare parti apres 2 s de silence.
+
+**Raison** : une pose perdue est remplacee 33 ms plus tard, la renvoyer n'ajouterait que du retard ; le protocole
+reste court et testable sans le kit (`tests/reseau_test.cpp`). Limite : les reperes "question" (poses et retires
+par deux personnes) demanderont des messages avec accuse de reception.
